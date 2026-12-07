@@ -93,3 +93,32 @@ Dated design decisions and the reasoning behind them. Newest at the bottom.
   Smoke test results:
   - `gemini-3.1-flash-lite` returned `503 UNAVAILABLE` ("high demand") on tool calls.
   - `gemini-3.5-flash-lite` passed both tasks, with a real `somar(1234, 4321)` → 5555 call.
+
+## 2026-12-07 — Model lineup (v1)
+
+Rule: **the newest cheap model from each vendor**, as of 2026-12-07, plus one local model. A
+cheaper lineup (GPT-5 mini, Qwen 3.7 Flash) would cost about half as much. The owner chose current
+models, because older ones invite "why not the new one?".
+
+| Model | Inspect ID | Route | Price per 1M tokens, in / out (cache read) |
+|---|---|---|---|
+| DeepSeek V4.1 Flash | `deepseek/deepseek-flash` (now V4.1-Flash-1017) | DeepSeek API | $0.30 / $1.20 peak, half off-peak (cache hit $0.006) |
+| Gemini 3.5 Flash-Lite | `google/gemini-3.5-flash-lite` | Google AI Studio | $0.30 / $2.50 |
+| Claude Haiku 5.5 | `openrouter/anthropic/claude-haiku-5.5` (`-20261007`) | OpenRouter | $0.10 / $0.50 ($0.01) |
+| GPT-5.4 mini | `openrouter/openai/gpt-5.4-mini` (`-20260317`) | OpenRouter | $0.75 / $4.50 ($0.075) |
+| Qwen 3.8 Flash | `openrouter/qwen/qwen3.8-flash` (`-20260826`) | OpenRouter | $0.15 / $0.47 ($0.016) |
+| Qwen3 8B | `ollama/qwen3:8b` | Local, RTX 5070 | free |
+
+- Prices were read live from OpenRouter's `/api/v1/models` and DeepSeek's pricing page on
+  2026-12-07. This table is the dated price table used by the cost formula.
+- Gemini 3.1 Flash-Lite was dropped because it returned 503s on tool calls (free tier).
+- OpenRouter models are pinned to the dated slug and to a single provider at run time.
+- **Estimated official round (20 tasks × 10 runs):**
+  - ~$13 on OpenRouter, ~two thirds of it GPT-5.4 mini
+  - ~$2 on DeepSeek
+  - Gemini runs on the free tier but is costed at list price
+
+  The estimate assumes ~50k input and ~3k output tokens per run, with no cache discount. The
+  pilot measures the real number.
+- OpenRouter's `:batch` variants are half price but asynchronous, so they cannot serve an agent
+  loop that needs each reply before its next step.

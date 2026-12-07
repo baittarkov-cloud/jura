@@ -68,7 +68,12 @@ Also reported:
 Rates come with a 95% Wilson interval, because counts are small. The reported number is the
 mean over all runs, never the best run.
 
-## 6. Open items
+## 6. Models (v1)
 
-- Model lineup and prices (fixed before the pilot).
-- Recording the exact DeepSeek model version (`system_fingerprint`) in the log.
+DeepSeek V4.1 Flash, Gemini 3.5 Flash-Lite, Claude Haiku 5.5, GPT-5.4 mini, Qwen 3.8 Flash, and
+Qwen3 8B running locally. IDs, routes and the dated price table are in
+[DECISIONS.md](DECISIONS.md).
+
+## 7. Open items
+
+- Record the exact DeepSeek model version (`system_fingerprint`) in the log.
