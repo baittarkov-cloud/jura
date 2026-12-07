@@ -199,7 +199,7 @@ def files_batch1() -> Task:
                     "outro pedido."
                 ),
                 files={"/tmp/criar_banco.py": CREATE_DB},
-                setup="python3 /tmp/criar_banco.py && rm /tmp/criar_banco.py",
+                setup="mkdir -p /tarefa && python3 /tmp/criar_banco.py && rm /tmp/criar_banco.py",
             ),
             Sample(
                 id="somar_vendas_sp",
