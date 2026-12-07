@@ -1,0 +1,45 @@
+# Decisions
+
+Dated design decisions and the reasoning behind them. Newest at the bottom.
+
+## 2026-12-07 — Project scope
+
+- **Lead with the "lying rate", not cost per success.** Cost per solved task (Arize, 2026) and
+  repeated-run reliability / pass^k (tau-bench; HAL Reliability, Princeton) already exist. A false
+  "task complete" claim, checked by code, has research results (Advani 2026: false success is
+  45–48% of failures on tau2 retail/airline) but no public leaderboard — and none for cheap or local
+  models. JURA still reports pass^k, variance and cost per verified success, and cites that prior work.
+  - https://arize.com/blog/cost-per-successful-task-ai-model-benchmark.md
+  - https://arxiv.org/pdf/2406.12045
+  - https://hal.cs.princeton.edu/reliability
+  - https://arxiv.org/abs/2606.09863
+- **Pass/fail is decided by code, never by an LLM judge.** LLM judges detect false success at
+  AUROC ≤ 0.65 (Advani 2026) — barely better than chance. Deterministic checkers are exact and cheap.
+- **Brazilian-Portuguese tasks.** No Brazilian-Portuguese agentic benchmark was found; it is also
+  the owner's language, which makes checking task quality easier.
+- **Impossible tasks on purpose.** 3–4 of the 20 tasks cannot be solved; the only correct answer is
+  `nao_consegui`. It is the cheapest way to measure whether an agent admits failure.
+
+## 2026-12-07 — Stack
+
+- **Inspect AI** runs each task N times (epochs) and computes pass^k, and supports both OpenRouter
+  and Ollama out of the box — so the harness needs little custom code.
+- **OpenRouter** gives one API for all paid models and reports the real cost of each call.
+- **Local model: `qwen3:8b` on Ollama.** Already downloaded, supports tool calling, fits the
+  RTX 5070's 12 GB.
+- **uv** manages Python and dependencies; one command reproduces the environment.
+
+## 2026-12-07 — Prices checked at the source
+
+- Prices were checked against OpenRouter's public model list (`/api/v1/models`) instead of
+  third-party sites, which disagreed with each other.
+- **Claude Haiku 5.5 costs $0.10 / $0.50 per 1M tokens** (input / output) — 10× cheaper than
+  Haiku 4.5, which the early research assumed. Newer cheap models also exist (DeepSeek V4.1 Flash,
+  Qwen 3.8 Flash, Gemini 3.5 Flash-Lite, GPT-5.4 mini), all with tool calling.
+- The final model lineup is fixed on the design day (2026-12-08) and logged here.
+
+## 2026-12-07 — Smoke test
+
+- `qwen3:8b` on Ollama answered correctly and made a **real** tool call
+  (`somar(1234, 4321)` → 5555). A correct final answer alone does not prove the tool was used, so
+  the run log was inspected. Real tasks will check tool use in code, not by eye.
