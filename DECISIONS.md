@@ -74,3 +74,22 @@ Dated design decisions and the reasoning behind them. Newest at the bottom.
   `somar(1234, 4321)` → 5555, 80 thinking tokens, and the second call reading 256 tokens from cache.
   Cost from tokens × the off-peak price: under US$0.001. Inspect does not store
   `system_fingerprint` by default — to solve on the design day.
+
+## 2026-12-07 — One cost formula, and where each model comes from
+
+- **Cost of a run = reported tokens × the provider's published price on the run date**, kept in
+  a dated price table in the repo. It covers input, cache-read, and output tokens, including
+  reasoning tokens. The formula is the same for every model. Models come from three billing paths,
+  and only OpenRouter returns dollars:
+  - OpenRouter
+  - DeepSeek direct
+  - the Gemini free tier, which would otherwise count as $0
+
+  OpenRouter's `usage.cost` is kept as a cross-check. This replaces "costs come from `usage.cost`".
+- **OpenAI and Anthropic models go through OpenRouter.** The owner has consumer subscriptions
+  there (ChatGPT, Claude Max), not API credit. Subscriptions cannot drive automated runs: the
+  terms forbid it, and they report no per-call usage.
+- **Gemini goes direct, through Google AI Studio**, with the key read from `GEMINI_API_KEY`.
+  Smoke test results:
+  - `gemini-3.1-flash-lite` returned `503 UNAVAILABLE` ("high demand") on tool calls.
+  - `gemini-3.5-flash-lite` passed both tasks, with a real `somar(1234, 4321)` → 5555 call.

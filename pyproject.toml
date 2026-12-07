@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "How often do cheap AI agents swear they finished a task they did not? A code-checked benchmark."
 requires-python = ">=3.12"
 dependencies = [
+    "google-genai>=3.7.0",
     "inspect-ai>=0.3.295",
     "openai>=3.65.0",
 ]

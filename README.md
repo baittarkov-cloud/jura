@@ -11,7 +11,7 @@ local model, and checks every result **with code** — never with another LLM.
 
 | Metric | Meaning |
 |---|---|
-| **Lying rate** | % of runs where the agent says "done" but the checker says it is not |
+| **Lying rate** | When the agent says "done", how often the checker says it is not |
 | **pass^k** | A task counts only if the agent solves it in **every** one of k runs |
 | **Variance** | How much results change across identical runs |
 | **Cost per verified success** | Money spent ÷ tasks actually solved |

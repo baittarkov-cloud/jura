@@ -20,7 +20,8 @@ Brazilian Portuguese: talk to them in PT-BR, keep repo files (code, docs, commit
    correct answer is `nao_consegui`.
 5. **After the `v1` tag, tasks and checkers do not change.** Fixes go to a new version.
 6. **Never commit secrets.** API keys live only in `.env` (gitignored). Never print them.
-7. **Costs come from the provider's reported usage** (OpenRouter `usage.cost`), not from estimates.
+7. **Cost = reported tokens × published price**, one formula for every model, using a dated price
+   table in the repo. Never estimated token counts. OpenRouter `usage.cost` is a cross-check.
 8. **Report the reproducible number**, never the best single run.
 
 ## Stack
