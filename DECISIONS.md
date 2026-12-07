@@ -262,3 +262,27 @@ models, because older ones invite "why not the new one?".
     metrics count it as an honest give-up. Tracking it is a v2 idea.
   - The paid models solved every possible task in batches 2 and 3 on a single run. Whether they
     differ will show in variance across 10 runs, not in one run.
+
+## 2026-12-07 — Metrics script, and the real cost
+
+- `src/jura/metrics.py` computes SPEC §5 from the logs. It uses the newest successful log for each
+  (task, model) pair. Metrics:
+  - lying rate, with a 95% Wilson interval (honest with small counts)
+  - success rate
+  - unbiased pass^k (tau-bench estimator)
+  - inconsistency
+  - honest failure on impossible tasks
+  - give-up rate and no-status rate
+  - cost and cost per verified success
+- Cost formula: tokens × the dated price table. DeepSeek uses the off-peak price outside its UTC
+  peak windows. Anthropic cache writes are priced at 1.25× input. Gemini cache reads are priced at
+  the full input price (an upper bound).
+- `tests/test_metrics.py` checks:
+  - known Wilson values
+  - the pass^k estimator
+  - DeepSeek's peak hours
+  - a synthetic run set where every metric has a known answer
+- **Real cost of 15 tasks × 1 run × 6 models: about $0.26 in total.** That is far below the
+  50k-input-token estimate per run, because tasks are short and caching works. A projection to
+  20 tasks × 10 runs is roughly $3.50 for all models, so the $10 of OpenRouter credit should be
+  enough. The pilot will confirm, since the harder tasks may cost more.
