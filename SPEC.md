@@ -77,3 +77,4 @@ Qwen3 8B running locally. IDs, routes and the dated price table are in
 ## 7. Open items
 
 - Record the exact DeepSeek model version (`system_fingerprint`) in the log.
+- Record OpenRouter's serving provider and `usage.cost` in the log (Inspect drops both today).

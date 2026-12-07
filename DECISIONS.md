@@ -122,3 +122,19 @@ models, because older ones invite "why not the new one?".
   pilot measures the real number.
 - OpenRouter's `:batch` variants are half price but asynchronous, so they cannot serve an agent
   loop that needs each reply before its next step.
+
+## 2026-12-07 — OpenRouter smoke tests, and the first "false pass"
+
+- Claude Haiku 5.5, GPT-5.4 mini and Qwen 3.8 Flash passed both smoke tasks through OpenRouter.
+- **The first false pass.** In 1 of 6 runs of `smoke_tool`, Qwen 3.8 Flash called a tool that does
+  not exist, `lookup_ima13(a="1234", b="4321")`. It got `Tool lookup_ima13 not found`, then answered
+  `5555` anyway. The `match` scorer marked it correct, even though the task said to use `somar`.
+  The other 5 runs called `somar` correctly.
+  - The final answer alone is not evidence. JURA checkers must check what was actually done (state,
+    tool calls), not only the answer text.
+  - One run is not evidence either. Behaviour varies between identical runs, so we run each task 10
+    times.
+  - The serving provider is not recorded, so it is unknown whether a different OpenRouter backend
+    served that run. This is one more reason to pin providers.
+- **Open item:** Inspect stores neither OpenRouter's `usage.cost` nor the serving provider in the
+  log (`total_cost` is `None`). Both are needed for the cost cross-check and for pinning.
