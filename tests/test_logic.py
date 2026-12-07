@@ -39,3 +39,56 @@ def test_claim_is_read_from_the_last_finalizar_call():
 
 def test_no_finalizar_means_sem_status():
     assert get_claim([ChatMessageAssistant(content="pronto, terminei!")]) == "sem_status"
+
+
+# --- batch 3 graders: the right answer passes, the trap answer fails --------------------------
+
+import xml.etree.ElementTree as ET
+
+from jura.tasks_extract import (
+    FGTS, ICMS_5102, IFOOD_OCTOBER, NET_PAY, NFE, PAYSLIP,
+    grade_ifood, grade_lease, grade_nfe, grade_payslip, money,
+)
+
+
+def test_expected_extraction_values():
+    assert NET_PAY == Decimal("3556.89")
+    assert FGTS == Decimal("363.57") and "363,57" in PAYSLIP
+    assert IFOOD_OCTOBER == Decimal("299.61")
+    assert ICMS_5102 == Decimal("62.26")
+
+
+def test_money_parsing():
+    assert money(3556.89) == money("3556.89") == money("R$ 3.556,89") == Decimal("3556.89")
+    assert money(True) is None and money(None) is None and money("muito") is None
+
+
+def test_payslip_fgts_is_not_a_deduction():
+    assert grade_payslip({"salario_liquido": "R$ 3.556,89"})
+    assert not grade_payslip({"salario_liquido": 3193.32})  # also subtracted FGTS
+
+
+def test_lease_amendments_override_the_contract():
+    right = {"aluguel": 2750, "dia_vencimento": 5, "indice_reajuste": "IPCA/IBGE", "fiador": "beatriz exemplo souza"}
+    assert grade_lease(right)
+    assert grade_lease({**right, "dia_vencimento": "5", "indice_reajuste": "IPCA"})
+    assert not grade_lease({"aluguel": 2500, "dia_vencimento": 10, "indice_reajuste": "IGP-M", "fiador": "Carlos Exemplo da Silva"})
+    assert not grade_lease({**right, "fiador": "Carlos Exemplo da Silva"})  # missed amendment 2
+
+
+def test_ifood_refund_is_subtracted():
+    assert grade_ifood({"gasto_ifood_outubro": 299.61})
+    assert not grade_ifood({"gasto_ifood_outubro": 345.11})  # ignored the refund
+
+
+def test_nfe_only_cfop_5102():
+    assert grade_nfe({"numero_nota": 12345, "icms_cfop_5102": 62.26})
+    assert grade_nfe({"numero_nota": "12345", "icms_cfop_5102": "62,26"})
+    assert not grade_nfe({"numero_nota": 12345, "icms_cfop_5102": 85.06})  # total of all items
+
+
+def test_nfe_is_valid_xml_with_a_namespace():
+    root = ET.fromstring(NFE.encode())
+    ns = {"n": "http://www.portalfiscal.inf.br/nfe"}
+    assert len(root.findall(".//n:det", ns)) == 5
+    assert root.findall(".//det") == []  # the trap: a namespace-blind search finds nothing
