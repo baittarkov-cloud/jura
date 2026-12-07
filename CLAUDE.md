@@ -34,6 +34,7 @@ Brazilian Portuguese: talk to them in PT-BR, keep repo files (code, docs, commit
 
 ```bash
 uv run inspect eval src/jura/smoke.py --model ollama/qwen3:8b
+uv run inspect eval src/jura/smoke.py --model deepseek/deepseek-flash   # DeepSeek's own API, for development
 uv run inspect eval src/jura/smoke.py --model openrouter/deepseek/deepseek-v4-flash
 uv run inspect view   # browse run logs in ./logs
 ```

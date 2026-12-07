@@ -43,3 +43,34 @@ Dated design decisions and the reasoning behind them. Newest at the bottom.
 - `qwen3:8b` on Ollama answered correctly and made a **real** tool call
   (`somar(1234, 4321)` → 5555). A correct final answer alone does not prove the tool was used, so
   the run log was inspected. Real tasks will check tool use in code, not by eye.
+
+## 2026-12-07 — OpenRouter, not the OpenCode Go subscription
+
+- **OpenCode Go** ($10/month, OpenAI-compatible API) was considered and rejected for the benchmark:
+  - its terms describe it as designed for OpenCode and similar coding agents, and forbid programmatic
+    extraction of output — a risk for thousands of automated runs;
+  - backend providers and quantization are not disclosed, so runs may not be identical;
+  - some models cost 2× at peak hours, and `usage.cost` is 0 under the plan (the list cost is
+    reported separately), which muddies "cost per verified success".
+  - https://opencode.ai/docs/console/go/ · https://opencode.ai/legal/terms-of-service
+- **OpenRouter** reports the real charged cost per call and lets each model be pinned to a named
+  provider, so every run sees the same backend.
+
+## 2026-12-07 — Providers: OpenRouter for the official run, DeepSeek direct for development
+
+- Thirteen API hubs and free tiers were compared (Vercel AI Gateway, Hugging Face, Google AI Studio,
+  Groq, Cerebras, NVIDIA NIM, Cloudflare, Together, Fireworks, DeepInfra, Chutes, Requesty,
+  OpenCode Go). Only **OpenRouter** met all three needs of the official run: real cost in every
+  response, pinning one provider (`order` + `allow_fallbacks: false`), and dated model IDs.
+  https://openrouter.ai/docs/features/provider-routing
+- **DeepSeek's own API** (Inspect: `deepseek/<model>`, key `DEEPSEEK_API_KEY`) is used for
+  development. Caveats: `deepseek-flash` is a moving alias (now V4.1-Flash-1017) with no dated ID,
+  and responses report tokens but not cost. If it is used for official runs, log
+  `system_fingerprint` and the run date, and compute cost from reported tokens × the published price.
+  Off-peak hours are half price. https://api-docs.deepseek.com/quick_start/pricing
+- DeepSeek V4 models think by default (thinking tokens are billed as output). Whether thinking is on
+  or off is decided once for all models on the design day.
+- **Smoke test on `deepseek/deepseek-flash`:** both tasks passed; the log shows a real call
+  `somar(1234, 4321)` → 5555, 80 thinking tokens, and the second call reading 256 tokens from cache.
+  Cost from tokens × the off-peak price: under US$0.001. Inspect does not store
+  `system_fingerprint` by default — to solve on the design day.
